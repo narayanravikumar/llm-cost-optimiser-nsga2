@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LLM cost optimiser</title>
+<style>
+:root{--bg:#fff;--ink:#14171c;--mute:#5d6672;--line:#e3e6eb;--card:#f5f6f8;--acc:#0a5cff;--base:#e6261f}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1217;--ink:#eef1f5;--mute:#9aa4b2;--line:#262c36;--card:#171c24}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:1100px;margin:0 auto;padding:32px 20px}h1{font-size:32px;margin:0}h2{font-size:20px;margin:28px 0 10px}
+.mute{color:var(--mute)}.warn{background:#ffb40033;padding:8px 12px;border-radius:8px;display:inline-block}
+.stats{display:flex;gap:28px;flex-wrap:wrap;margin:16px 0}.stats b{display:block;font-size:26px}
+.chart{position:relative;height:380px;background:var(--card);border-radius:14px}.chart svg{position:absolute;inset:0;width:100%;height:100%}
+form{display:flex;gap:12px;flex-wrap:wrap;align-items:end}label{font-size:13px;color:var(--mute);display:block}
+input{font:inherit;padding:8px;border:1px solid var(--line);border-radius:8px;width:150px;background:var(--bg);color:var(--ink)}
+button{font:inherit;padding:9px 18px;border-radius:999px;border:0;background:var(--ink);color:var(--bg);cursor:pointer}
+table{width:100%;border-collapse:collapse}th,td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left;font-size:15px}
+th{color:var(--mute);font-size:13px}td.n{text-align:right;font-variant-numeric:tabular-nums}.scroll{overflow-x:auto}
+#rec{background:var(--card);border-radius:12px;padding:14px;margin-top:12px}
+</style>
+</head>
+<body>
+<main>
+  <h1>LLM cost optimiser</h1>
+  <p class="mute">Pareto front of cost, latency and quality across models, prompts, temperature, output budget and self consistency samples, found with NSGA-II.</p>
+  <p id="mode"></p>
+  <div class="stats" id="stats"></div>
+  <h2>Cost versus quality</h2>
+  <div class="chart" id="chart"><svg id="svg" role="img" aria-label="Scatter of cost against quality"></svg></div>
+  <p class="mute">Blue: Pareto front. Red: baseline. Cost axis is logarithmic. Hover a point for its configuration.</p>
+  <h2>Pick a configuration for your constraints</h2>
+  <form id="f">
+    <div><label for="c">Max cost per 1k items (USD)</label><input id="c" type="number" step="any" min="0"></div>
+    <div><label for="q">Min quality (0 to 1)</label><input id="q" type="number" step="0.01" min="0" max="1" value="0.95"></div>
+    <div><label for="l">Max p50 latency (s)</label><input id="l" type="number" step="any" min="0"></div>
+    <button>Recommend</button>
+  </form>
+  <div id="rec" class="mute">Set constraints and press Recommend.</div>
+  <h2>Pareto front</h2>
+  <div class="scroll"><table><thead><tr><th>Model</th><th>Prompt</th><th>Temp</th><th>Max tokens</th><th>Samples</th><th class="n">USD per 1k</th><th class="n">p50 s</th><th class="n">Quality</th></tr></thead><tbody id="tb"></tbody></table></div>
+</main>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+let data=null;
+const fmt=c=>`${c.model}, ${c.prompt}, t=${c.temperature}, max ${c.max_tokens}, k=${c.samples}`;
+function draw(){
+  const s=$('svg'),W=s.clientWidth,H=s.clientHeight,p={l:56,r:18,t:16,b:40};
+  const pts=data.front.map(r=>({...r,base:false})).concat([{...data.baseline,base:true}]);
+  const xs=pts.map(r=>Math.log10(r.metrics.cost_per_1k)),ys=pts.map(r=>r.metrics.quality);
+  const x0=Math.min(...xs)-0.1,x1=Math.max(...xs)+0.1,y0=Math.max(0,Math.min(...ys)-0.03),y1=Math.min(1,Math.max(...ys)+0.02);
+  const X=v=>p.l+(v-x0)/(x1-x0)*(W-p.l-p.r),Y=v=>H-p.b-(v-y0)/(y1-y0)*(H-p.t-p.b);
+  let g='';
+  for(let e=Math.ceil(x0);e<=Math.floor(x1);e++)g+=`<line x1="${X(e)}" x2="${X(e)}" y1="${p.t}" y2="${H-p.b}" stroke="currentColor" opacity=".12"/><text x="${X(e)}" y="${H-p.b+18}" font-size="12" text-anchor="middle" fill="currentColor">$${Math.pow(10,e)}</text>`;
+  for(let i=0;i<=4;i++){const v=y0+(y1-y0)*i/4;g+=`<line x1="${p.l}" x2="${W-p.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="currentColor" opacity=".12"/><text x="${p.l-8}" y="${Y(v)+4}" font-size="12" text-anchor="end" fill="currentColor">${(v*100).toFixed(0)}%</text>`}
+  const fr=data.front.map(r=>`${X(Math.log10(r.metrics.cost_per_1k))},${Y(r.metrics.quality)}`).join(' ');
+  g+=`<polyline points="${fr}" fill="none" stroke="var(--acc)" stroke-width="1.5" opacity=".5"/>`;
+  pts.forEach(r=>{g+=`<circle cx="${X(Math.log10(r.metrics.cost_per_1k))}" cy="${Y(r.metrics.quality)}" r="${r.base?8:6}" fill="${r.base?'var(--base)':'var(--acc)'}"><title>${esc((r.base?'Baseline: ':'')+fmt(r.config))} | $${r.metrics.cost_per_1k.toFixed(4)}/1k | ${(r.metrics.quality*100).toFixed(1)}% | ${r.metrics.latency_p50.toFixed(2)}s</title></circle>`});
+  g+=`<text x="${(W+p.l)/2}" y="${H-6}" font-size="12" text-anchor="middle" fill="currentColor">USD per 1,000 items (log)</text>`;
+  s.innerHTML=g;
+}
+function render(){
+  $('mode').innerHTML=data.mode==='mock'?'<span class="warn">Simulated results from the offline mock provider. Run with --mode real for real numbers.</span>':'';
+  const sv=data.savings;
+  const st=[[data.search_space_size,'configs in search space'],[data.configs_evaluated,'evaluated by NSGA-II'],[data.front.length,'on the Pareto front'],[sv?(sv.cost_saving*100).toFixed(1)+'%':'n/a','cost saving at baseline quality']];
+  $('stats').innerHTML=st.map(([v,l])=>`<div><b>${esc(v)}</b><span class="mute">${esc(l)}</span></div>`).join('');
+  $('tb').innerHTML=data.front.map(r=>{const c=r.config,m=r.metrics;return `<tr><td>${esc(c.model)}</td><td>${esc(c.prompt)}</td><td>${c.temperature}</td><td>${c.max_tokens}</td><td>${c.samples}</td><td class="n">${m.cost_per_1k.toFixed(4)}</td><td class="n">${m.latency_p50.toFixed(2)}</td><td class="n">${(m.quality*100).toFixed(1)}%</td></tr>`}).join('');
+  draw();new ResizeObserver(draw).observe($('chart'));
+}
+$('f').addEventListener('submit',async e=>{e.preventDefault();const q=new URLSearchParams();
+  if($('c').value)q.set('max_cost_per_1k',$('c').value);if($('q').value)q.set('min_quality',$('q').value);if($('l').value)q.set('max_latency',$('l').value);
+  const r=await(await fetch('/recommend?'+q)).json();
+  $('rec').innerHTML=r.recommendation?`<b>${esc(fmt(r.recommendation.config))}</b><br>$${r.recommendation.metrics.cost_per_1k.toFixed(4)} per 1k items, ${(r.recommendation.metrics.quality*100).toFixed(1)}% quality, ${r.recommendation.metrics.latency_p50.toFixed(2)}s p50`:esc(r.reason||'Error')});
+fetch('/front').then(r=>r.ok?r.json():Promise.reject(r)).then(d=>{data=d;render()}).catch(()=>{$('mode').textContent='No results yet. Run the optimiser first.'});
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,60 @@
+# Models in the search space.
+#
+# PRICES (USD per 1M tokens) ARE PLACEHOLDERS, not current list prices.
+# Before a real run, look up each model on its provider's pricing page, enter
+# the real prices and set `price_verified: true`. Real mode refuses to run
+# while any model still has `price_verified: false`, so placeholder prices can
+# never end up in a reported saving.
+#
+# MODEL IDS: providers rename and retire models often. Replace these with ids
+# your account can access.
+#
+# `mock` values are used only by the offline simulator. They are not real
+# measurements.
+
+models:
+  - id: gpt-5.4-mini
+    provider: openai
+    input_per_1m: 0.25
+    output_per_1m: 2.00
+    price_verified: false
+    mock: {skill: 0.84, latency_base: 0.60}
+  - id: gpt-5.5
+    provider: openai
+    input_per_1m: 1.25
+    output_per_1m: 10.00
+    price_verified: false
+    mock: {skill: 0.93, latency_base: 1.40}
+  - id: claude-haiku-4-5
+    provider: anthropic
+    input_per_1m: 1.00
+    output_per_1m: 5.00
+    price_verified: false
+    mock: {skill: 0.87, latency_base: 0.70}
+  - id: claude-sonnet-4-6
+    provider: anthropic
+    input_per_1m: 3.00
+    output_per_1m: 15.00
+    price_verified: false
+    mock: {skill: 0.94, latency_base: 1.30}
+  - id: gemini-3.5-flash-lite
+    provider: gemini
+    input_per_1m: 0.10
+    output_per_1m: 0.40
+    price_verified: false
+    mock: {skill: 0.82, latency_base: 0.45}
+  - id: gemini-3.5-flash
+    provider: gemini
+    input_per_1m: 0.30
+    output_per_1m: 2.50
+    price_verified: false
+    mock: {skill: 0.90, latency_base: 0.80}
+
+# The configuration a team would pick by default ("use a top model, give it
+# examples, be deterministic"). Savings are reported relative to this.
+baseline:
+  model: claude-sonnet-4-6
+  prompt: few_shot_6
+  temperature: 0.0
+  max_tokens: 64
+  samples: 1

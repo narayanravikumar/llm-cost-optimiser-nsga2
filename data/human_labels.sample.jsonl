@@ -1,0 +1,12 @@
+{"id": "c026", "text": "My car loan payoff amount was higher than the remaining balance on my statements.", "label": "personal_loan", "answer": "debt_collection", "human_pass": false}
+{"id": "c048", "text": "A paid off loan is still reported as in default on my credit report.", "label": "credit_report", "answer": "credit_report", "human_pass": true}
+{"id": "c012", "text": "I was told my mortgage application was approved and then it was denied the day before closing.", "label": "mortgage", "answer": "mortgage", "human_pass": true}
+{"id": "c018", "text": "I was charged five overdraft fees in one day for small purchases.", "label": "bank_account", "answer": "bank_account", "human_pass": true}
+{"id": "c004", "text": "Someone used my card number online and the bank says I am liable for the purchases.", "label": "credit_card", "answer": "mortgage", "human_pass": false}
+{"id": "c023", "text": "Monthly maintenance fees were charged even though I kept the minimum balance.", "label": "bank_account", "answer": "bank_account", "human_pass": true}
+{"id": "c020", "text": "I sent a transfer to the wrong account and the bank refuses to help recall it.", "label": "bank_account", "answer": "bank_account", "human_pass": true}
+{"id": "c045", "text": "My report lists an old address and a name that is not mine.", "label": "credit_report", "answer": "credit_report", "human_pass": true}
+{"id": "c011", "text": "My escrow account shows a shortage even though my property taxes did not change.", "label": "mortgage", "answer": "bank_account", "human_pass": false}
+{"id": "c007", "text": "I was sold payment protection on my card that I never asked for.", "label": "credit_card", "answer": "credit_card", "human_pass": true}
+{"id": "c044", "text": "My score dropped 80 points because of a late payment that was never late.", "label": "credit_report", "answer": "credit_report", "human_pass": true}
+{"id": "c027", "text": "The finance company repossessed my car even though I was only one week late.", "label": "personal_loan", "answer": "personal_loan", "human_pass": true}

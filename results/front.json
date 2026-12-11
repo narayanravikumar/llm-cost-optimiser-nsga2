@@ -1,0 +1,160 @@
+{
+  "search_space_size": 648,
+  "configs_evaluated": 160,
+  "llm_calls": 21888,
+  "hypervolume": 1.276856194595776,
+  "front": [
+    {
+      "config": {
+        "model": "gemini-3.5-flash-lite",
+        "prompt": "zero_shot",
+        "temperature": 0.0,
+        "max_tokens": 16,
+        "samples": 1
+      },
+      "metrics": {
+        "cost_per_1k": 0.0087375,
+        "latency_p50": 0.4952670863668085,
+        "quality": 0.7916666666666666,
+        "n_items": 48
+      }
+    },
+    {
+      "config": {
+        "model": "gemini-3.5-flash-lite",
+        "prompt": "zero_shot_definitions",
+        "temperature": 0.3,
+        "max_tokens": 16,
+        "samples": 1
+      },
+      "metrics": {
+        "cost_per_1k": 0.019027083333333333,
+        "latency_p50": 0.5260069479392318,
+        "quality": 0.875,
+        "n_items": 48
+      }
+    },
+    {
+      "config": {
+        "model": "gemini-3.5-flash-lite",
+        "prompt": "zero_shot_definitions",
+        "temperature": 0.0,
+        "max_tokens": 16,
+        "samples": 1
+      },
+      "metrics": {
+        "cost_per_1k": 0.019027083333333333,
+        "latency_p50": 0.5052384620933839,
+        "quality": 0.8333333333333334,
+        "n_items": 48
+      }
+    },
+    {
+      "config": {
+        "model": "gemini-3.5-flash",
+        "prompt": "zero_shot",
+        "temperature": 0.0,
+        "max_tokens": 16,
+        "samples": 1
+      },
+      "metrics": {
+        "cost_per_1k": 0.03184583333333333,
+        "latency_p50": 0.8750708586622118,
+        "quality": 0.9791666666666666,
+        "n_items": 48
+      }
+    },
+    {
+      "config": {
+        "model": "gemini-3.5-flash",
+        "prompt": "zero_shot",
+        "temperature": 0.3,
+        "max_tokens": 16,
+        "samples": 1
+      },
+      "metrics": {
+        "cost_per_1k": 0.03184583333333333,
+        "latency_p50": 0.8247375150265115,
+        "quality": 0.9583333333333334,
+        "n_items": 48
+      }
+    },
+    {
+      "config": {
+        "model": "gemini-3.5-flash-lite",
+        "prompt": "zero_shot",
+        "temperature": 0.7,
+        "max_tokens": 16,
+        "samples": 5
+      },
+      "metrics": {
+        "cost_per_1k": 0.0436875,
+        "latency_p50": 0.5492187807504259,
+        "quality": 0.8958333333333334,
+        "n_items": 48
+      }
+    },
+    {
+      "config": {
+        "model": "gemini-3.5-flash-lite",
+        "prompt": "zero_shot_definitions",
+        "temperature": 0.7,
+        "max_tokens": 16,
+        "samples": 5
+      },
+      "metrics": {
+        "cost_per_1k": 0.09513541666666667,
+        "latency_p50": 0.5671488663636481,
+        "quality": 0.9791666666666666,
+        "n_items": 48
+      }
+    },
+    {
+      "config": {
+        "model": "gemini-3.5-flash",
+        "prompt": "few_shot_6",
+        "temperature": 0.7,
+        "max_tokens": 16,
+        "samples": 5
+      },
+      "metrics": {
+        "cost_per_1k": 0.55215625,
+        "latency_p50": 0.9817027746879408,
+        "quality": 1.0,
+        "n_items": 48
+      }
+    }
+  ],
+  "mode": "mock",
+  "baseline": {
+    "config": {
+      "model": "claude-sonnet-4-6",
+      "prompt": "few_shot_6",
+      "temperature": 0.0,
+      "max_tokens": 64,
+      "samples": 1
+    },
+    "metrics": {
+      "cost_per_1k": 1.0568125,
+      "latency_p50": 1.3839228863217705,
+      "quality": 1.0,
+      "n_items": 48
+    }
+  },
+  "savings": {
+    "config": {
+      "model": "gemini-3.5-flash",
+      "prompt": "few_shot_6",
+      "temperature": 0.7,
+      "max_tokens": 16,
+      "samples": 5
+    },
+    "metrics": {
+      "cost_per_1k": 0.55215625,
+      "latency_p50": 0.9817027746879408,
+      "quality": 1.0,
+      "n_items": 48
+    },
+    "cost_saving": 0.4775267608965639
+  }
+}
