@@ -106,3 +106,5 @@ pytest && ruff check src tests && mypy src
 - 48 items is enough to separate configurations roughly, not to resolve differences of a point or two. Report confidence intervals before acting on small gaps.
 - The evaluation set is synthetic. For a client, build it from their real (redacted) data.
 - Prices in `config/models.yaml` go stale. Verify them on each provider's pricing page.
+
+
